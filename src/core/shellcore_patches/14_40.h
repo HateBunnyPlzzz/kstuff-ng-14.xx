@@ -33,6 +33,13 @@ static struct shellcore_patch shellcore_patches_1440_retail[] = {
     {0x7FBB32, "\x9e\x01\x00\x00", 4},
 
     {0x81F6E0, "\xc3", 1}, // callback to sceRifManagerRegisterActivationCallback
+
+    // SetEndTime(download_ctx, entitlement): bypass license expiry check.
+    // Returns SCE_RIFMGR_ERROR_EXPIRED (0x80e9000f) if endTick < currentTick.
+    // FPKG titles with a stale PSN RIF hit this in MountDownloadData.
+    // Return success/no-time-limit result. (+0x90 from 14.23 0x80E350)
+    {0x80E3E0, "\x48\xc7\x87\x00\x13\x01\x00\x00\x00\x00\x00\x31\xc0\xc3", 14},
+
     {0x69964A, "\x66\x90", 2}, // force getSceSysDirPath to take isDebuggerOrAppHomeLaunchedApp=1 path
     {0x820B3D, "\xeb\x42", 2}, // preserve supplied launch-context title ID
     {0xBF36FA, "\xeb", 1}, // fix trophies not unlocking in certain games
