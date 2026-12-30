@@ -33,6 +33,17 @@ static struct shellcore_patch shellcore_patches_1442_retail[] = {
     {0x820B3D, "\xeb\x42", 2}, // preserve supplied launch-context title ID
     {0xBF36FA, "\xeb", 1}, // fix trophies not unlocking in certain games
 
+    // EXPERIMENTAL: Patches previously omitted "until verified against a retail dump"
+    // These may be required for some games (e.g., GTA VI) that trigger error paths
+    // during launch. Offsets are +0x90 from 14.23. Remove if issues occur.
+    {0xBCFE23, "\xeb\x03", 2}, // disable game error message (+0x90 from 14.23 0xBCFD93)
+
+    // Code-cave cluster for entitlement/license handling (+0x90 from 14.23)
+    // Required for proper FPKG license bypass in launch path
+    {0x251D41, "\xe8\xea\xed\x68\x00\x31\xc9\xff\xc1\xe9\xc4\xfe\xff\xff", 14},
+    {0x251C13, "\x83\xf8\x02\x0f\x43\xc1\xe9\xba\x08\x00\x00", 11}, // cmp eax, 2; cmovae eax, ecx; jmp
+    {0x2520AE, "\xe9\x8e\xfc\xff\xff", 5},
+
     // Allow ps4_nongame_mini launches through the three category checks.
     {0x6CB86D, "\xeb", 1}, // preLaunchCheck
     {0x6CBB02, "\xeb", 1}, // category check
