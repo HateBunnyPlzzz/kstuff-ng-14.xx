@@ -29,9 +29,27 @@ static struct shellcore_patch shellcore_patches_1442_retail[] = {
     {0x7FBB32, "\x9e\x01\x00\x00", 4},
 
     {0x81F6E0, "\xc3", 1}, // callback to sceRifManagerRegisterActivationCallback
+
+    // SetEndTime(download_ctx, entitlement): bypass license expiry check.
+    // Returns SCE_RIFMGR_ERROR_EXPIRED (0x80e9000f) if endTick < currentTick.
+    // FPKG titles with a stale PSN RIF hit this in MountDownloadData.
+    // Return success/no-time-limit result. (+0x90 from 14.23 0x80E350)
+    {0x80E3E0, "\x48\xc7\x87\x00\x13\x01\x00\x00\x00\x00\x00\x31\xc0\xc3", 14},
+
     {0x69964A, "\x66\x90", 2}, // force getSceSysDirPath to take isDebuggerOrAppHomeLaunchedApp=1 path
     {0x820B3D, "\xeb\x42", 2}, // preserve supplied launch-context title ID
     {0xBF36FA, "\xeb", 1}, // fix trophies not unlocking in certain games
+
+    // EXPERIMENTAL: Patches previously omitted "until verified against a retail dump"
+    // These may be required for some games (e.g., GTA VI) that trigger error paths
+    // during launch. Offsets are +0x90 from 14.23. Remove if issues occur.
+    {0xBCFE23, "\xeb\x03", 2}, // disable game error message (+0x90 from 14.23 0xBCFD93)
+
+    // Code-cave cluster for entitlement/license handling (+0x90 from 14.23)
+    // Required for proper FPKG license bypass in launch path
+    {0x251D41, "\xe8\xea\xed\x68\x00\x31\xc9\xff\xc1\xe9\xc4\xfe\xff\xff", 14},
+    {0x251C13, "\x83\xf8\x02\x0f\x43\xc1\xe9\xba\x08\x00\x00", 11}, // cmp eax, 2; cmovae eax, ecx; jmp
+    {0x2520AE, "\xe9\x8e\xfc\xff\xff", 5},
 
     // Allow ps4_nongame_mini launches through the three category checks.
     {0x6CB86D, "\xeb", 1}, // preLaunchCheck
