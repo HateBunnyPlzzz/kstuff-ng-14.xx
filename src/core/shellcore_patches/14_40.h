@@ -41,7 +41,7 @@ static struct shellcore_patch shellcore_patches_1440_retail[] = {
     {0x69964A, "\x66\x90", 2}, // force getSceSysDirPath to take isDebuggerOrAppHomeLaunchedApp=1 path
     {0x820B3D, "\xeb\x42", 2}, // preserve supplied launch-context title ID
     {0xBF36FA, "\xeb", 1}, // fix trophies not unlocking in certain games
-    {0xBCFE23, "\xeb\x03", 2}, // disable game error message (+0x90 from 14.23 0xBCFD93)
+    {0xBCFDC8, "\xeb\x3e", 2}, // disable game error message (CORRECTED: actual jz location, not +0x90)
 
     // Code-cave cluster for entitlement/license handling (+0x90 from 14.23)
     {0x251D41, "\xe8\xea\xed\x68\x00\x31\xc9\xff\xc1\xe9\xc4\xfe\xff\xff", 14},
